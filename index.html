@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AteosCraft | آتئوس کرفت</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Vazirmatn:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aqua: #00e5ff;
+    --aqua-dim: #00b8d4;
+    --aqua-glow: rgba(0,229,255,0.18);
+    --aqua-faint: rgba(0,229,255,0.07);
+    --white: #ffffff;
+    --off-white: #e0f7fa;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(0,229,255,0.22);
+    --dark: #050e12;
+    --dark2: #081418;
+    --dark3: #0a1c22;
+    --text-muted: rgba(255,255,255,0.55);
+    --sponsor: #ffd700;
+    --extrapro: #00e5ff;
+    --godkiller: #ff4081;
+    --untouchable: #b388ff;
+    --mainmember: #69f0ae;
+    --hunter: #ff9800;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-left { opacity:0; transform:translateX(-30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .reveal-left.visible { opacity:1; transform:translateX(0); }
+  .reveal-right { opacity:0; transform:translateX(30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .reveal-right.visible { opacity:1; transform:translateX(0); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    height: 60px;
+    background: rgba(5,14,18,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    gap: 1rem;
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--aqua);
+    letter-spacing: 2px;
+    text-shadow: 0 0 16px var(--aqua);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: color 0.2s;
+    font-family: 'Vazirmatn', sans-serif;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--aqua); }
+
+  /* ─── NAV AUTH BUTTONS ─── */
+  .nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .nav-auth-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-login {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--off-white);
+  }
+  .btn-login:hover { border-color: var(--aqua); color: var(--aqua); }
+
+  .btn-register {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000;
+  }
+  .btn-register:hover { opacity: 0.85; }
+
+  /* ─── NAV USER BADGE (when logged in) ─── */
+  .nav-user {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .nav-user.visible { display: flex; }
+  .nav-user-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    color: var(--aqua);
+    font-weight: 700;
+  }
+  .nav-logout-btn {
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255,64,129,0.4);
+    background: transparent;
+    color: #ff4081;
+    transition: all 0.2s;
+  }
+  .nav-logout-btn:hover { background: rgba(255,64,129,0.1); }
+
+  /* ─── AUTH MODAL ─── */
+  .auth-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .auth-modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .auth-modal {
+    background: #081418;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2rem 1.8rem;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.08);
+    transform: scale(0.92) translateY(16px);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .auth-modal-overlay.open .auth-modal {
+    transform: scale(1) translateY(0);
+  }
+  .close-modal {
+    position: absolute;
+    top: 1rem; left: 1.2rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+  .close-modal:hover { color: var(--white); }
+
+  .auth-modal-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 4px;
+    border: 1px solid var(--glass-border);
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 9px;
+    text-align: center;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 9px;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000;
+  }
+
+  .auth-form { display: flex; flex-direction: column; gap: 0.9rem; }
+  .auth-form.hidden { display: none; }
+
+  .auth-form label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-bottom: -0.4rem;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  .auth-form input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--white);
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .auth-form input:focus { border-color: var(--aqua); background: rgba(0,229,255,0.05); }
+
+  .btn-auth {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 0.3rem;
+  }
+  .btn-auth:hover { opacity: 0.85; }
+
+  .auth-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+  .auth-note span { color: var(--aqua); cursor: pointer; text-decoration: underline; }
+
+  /* ─── LOGIN GATE OVERLAY (over rank cards) ─── */
+  .rank-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .rank-gate.show { display: flex; }
+  .rank-gate-box {
+    background: #081418;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .rank-gate-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .rank-gate-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+  .rank-gate-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-family: 'Vazirmatn', sans-serif;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .rank-gate-btns { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+  .rank-gate-btns button {
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+  }
+  .rank-gate-btns .btn-login-gate {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000;
+  }
+  .rank-gate-btns .btn-cancel-gate {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--glass-border);
+    color: var(--off-white);
+  }
+  .rank-gate-btns button:hover { opacity: 0.85; }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 1rem 3rem;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(0,229,255,0.08); top: -120px; left: 50%; transform: translateX(-50%); }
+  .orb2 { width: 280px; height: 280px; background: rgba(0,229,255,0.05); bottom: 0; right: 5%; }
+
+  .hero-badge {
+    display: inline-block;
+    padding: 5px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    color: var(--aqua);
+    background: var(--aqua-faint);
+    margin-bottom: 1.5rem;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 600;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--white);
+    text-shadow: 0 0 40px rgba(0,229,255,0.25);
+    margin-bottom: 0.4rem;
+    animation: fadeUp 0.7s ease both 0.1s;
+  }
+  .hero-title span { color: var(--aqua); }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 400;
+    animation: fadeUp 0.7s ease both 0.2s;
+  }
+
+  .ip-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 13px 26px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--aqua);
+    letter-spacing: 2px;
+    margin-bottom: 3rem;
+    box-shadow: 0 0 30px rgba(0,229,255,0.08);
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+    position: relative;
+    animation: fadeUp 0.7s ease both 0.3s;
+  }
+  .ip-box:hover { box-shadow: 0 0 50px rgba(0,229,255,0.2); }
+  .ip-box .copy-hint { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 1px; font-family: 'Vazirmatn', sans-serif; }
+
+  .player-count {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--off-white);
+    font-size: 0.92rem;
+    margin-top: -1.5rem;
+    margin-bottom: 3rem;
+    font-family: 'Vazirmatn', sans-serif;
+    animation: fadeUp 0.7s ease both 0.4s;
+  }
+
+  .status-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #4cff72;
+    box-shadow: 0 0 8px #4cff72;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ─── SECTIONS ─── */
+  .section { padding: 5rem 1rem; position: relative; z-index: 1; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .section-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--aqua);
+    margin-bottom: 0.6rem;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    font-family: 'Vazirmatn', sans-serif;
+    font-weight: 400;
+    line-height: 1.8;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--aqua-dim), transparent);
+    margin: 0 auto;
+    max-width: 600px;
+    opacity: 0.3;
+  }
+
+  /* ─── RANKS ─── */
+  .ranks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .rank-card {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.8rem 1.4rem;
+    text-align: center;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    backdrop-filter: blur(12px);
+  }
+
+  .rank-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, transparent 60%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .rank-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 40px rgba(0,229,255,0.1);
+  }
+
+  .rank-card.featured {
+    border-color: var(--sponsor);
+    box-shadow: 0 0 25px rgba(255,215,0,0.12);
+  }
+
+  .rank-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 0.9rem;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  .rank-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 0.2rem;
+  }
+
+  .rank-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+    letter-spacing: 2px;
+  }
+
+  .rank-name-fa {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  .rank-price {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 1.3rem;
+  }
+
+  .rank-features {
+    list-style: none;
+    text-align: right;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--off-white);
+    line-height: 2;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+  .rank-features li::before { content: '✦ '; color: var(--aqua); font-size: 0.6rem; }
+
+  .btn-buy {
+    display: inline-block;
+    width: 100%;
+    padding: 11px 0;
+    border-radius: 9px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.2s;
+    position: relative; z-index: 1;
+  }
+  .btn-buy:hover { opacity: 0.88; transform: scale(1.02); }
+
+  /* rank colors */
+  .r-sponsor .rank-number, .r-sponsor .rank-price { color: var(--sponsor); }
+  .r-sponsor .rank-badge { background: rgba(255,215,0,0.13); color: var(--sponsor); }
+  .r-sponsor .btn-buy { background: linear-gradient(135deg, #ffd700, #ffab00); color: #000; }
+  .r-extrapro .rank-number, .r-extrapro .rank-price { color: var(--extrapro); }
+  .r-extrapro .rank-badge { background: rgba(0,229,255,0.1); color: var(--extrapro); }
+  .r-extrapro .btn-buy { background: linear-gradient(135deg, #00e5ff, #006064); color: #000; }
+  .r-godkiller .rank-number, .r-godkiller .rank-price { color: var(--godkiller); }
+  .r-godkiller .rank-badge { background: rgba(255,64,129,0.1); color: var(--godkiller); }
+  .r-godkiller .btn-buy { background: linear-gradient(135deg, #ff4081, #880e4f); color: #fff; }
+  .r-untouchable .rank-number, .r-untouchable .rank-price { color: var(--untouchable); }
+  .r-untouchable .rank-badge { background: rgba(179,136,255,0.1); color: var(--untouchable); }
+  .r-untouchable .btn-buy { background: linear-gradient(135deg, #b388ff, #4a148c); color: #fff; }
+  .r-mainmember .rank-number, .r-mainmember .rank-price { color: var(--mainmember); }
+  .r-mainmember .rank-badge { background: rgba(105,240,174,0.1); color: var(--mainmember); }
+  .r-mainmember .btn-buy { background: linear-gradient(135deg, #69f0ae, #1b5e20); color: #000; }
+  .r-hunter .rank-number, .r-hunter .rank-price { color: var(--hunter); }
+  .r-hunter .rank-badge { background: rgba(255,152,0,0.1); color: var(--hunter); }
+  .r-hunter .btn-buy { background: linear-gradient(135deg, #ff9800, #e65100); color: #fff; }
+
+  /* ─── GAMEMODES ─── */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .mode-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 2rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .mode-card:hover { transform: translateY(-4px); }
+  .mode-icon { font-size: 2.5rem; }
+  .mode-title { font-family: 'Orbitron', monospace; font-size: 1.2rem; font-weight: 700; color: var(--aqua); }
+  .mode-desc { color: var(--text-muted); font-size: 0.92rem; line-height: 1.8; font-family: 'Vazirmatn', sans-serif; }
+  .mode-players { display: flex; align-items: center; gap: 7px; margin-top: 0.9rem; font-size: 0.82rem; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; font-weight: 600; }
+  .mode-dot { width: 7px; height: 7px; border-radius: 50%; background: #4cff72; box-shadow: 0 0 7px #4cff72; animation: pulse 2s infinite; flex-shrink: 0; }
+
+  .mode-tag {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    background: var(--aqua-faint);
+    border: 1px solid var(--glass-border);
+    color: var(--aqua);
+    width: fit-content;
+    font-family: 'Orbitron', monospace;
+  }
+
+  /* ─── SUPPORT SECTION ─── */
+  .support-box {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+  }
+  .support-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; position: relative; }
+  .support-left h3 { font-family: 'Orbitron', monospace; font-size: 1.3rem; color: var(--aqua); margin-bottom: 0.7rem; }
+  .support-left p { color: var(--text-muted); line-height: 1.8; margin-bottom: 1.3rem; font-family: 'Vazirmatn', sans-serif; font-size: 0.93rem; }
+  .support-channels { display: flex; flex-direction: column; gap: 0.7rem; }
+  .support-ch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--aqua-faint);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: var(--off-white);
+    text-decoration: none;
+    transition: background 0.2s;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+  .support-ch:hover { background: rgba(0,229,255,0.12); }
+  .support-ch .ch-icon { font-size: 1.1rem; }
+
+  /* ─── INLINE SUPPORT CHAT ─── */
+  .support-chat-wrap {
+    background: rgba(5,18,24,0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 360px;
+  }
+  .support-chat-header {
+    background: linear-gradient(135deg, rgba(0,229,255,0.12), rgba(0,150,180,0.08));
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .support-chat-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aqua), #006064);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    border: 2px solid rgba(0,229,255,0.35);
+    flex-shrink: 0;
+  }
+  .support-chat-info h4 { font-family: 'Orbitron', monospace; font-size: 0.82rem; font-weight: 700; color: var(--aqua); }
+  .support-chat-info p { font-family: 'Vazirmatn', sans-serif; font-size: 0.72rem; color: var(--text-muted); }
+  .support-online-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4cff72;
+    box-shadow: 0 0 6px #4cff72;
+    margin-right: auto;
+    animation: pulse 2s infinite;
+  }
+  .support-chat-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    scroll-behavior: smooth;
+  }
+  .support-chat-msgs::-webkit-scrollbar { width: 4px; }
+  .support-chat-msgs::-webkit-scrollbar-track { background: transparent; }
+  .support-chat-msgs::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+  .msg-bubble {
+    max-width: 80%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 14px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .msg-bubble.incoming {
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-bottom-right-radius: 4px;
+    color: var(--off-white);
+    align-self: flex-end;
+  }
+  .msg-bubble.outgoing {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    border-bottom-left-radius: 4px;
+    color: var(--off-white);
+    align-self: flex-start;
+  }
+  .msg-time { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+  .support-chat-input-row {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    border-top: 1px solid var(--glass-border);
+  }
+  .support-chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--white);
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+  .support-chat-input:focus { border-color: var(--aqua); }
+  .support-chat-input::placeholder { color: var(--text-muted); }
+  .support-send-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    color: #000;
+    transition: opacity 0.2s, transform 0.2s;
+    flex-shrink: 0;
+  }
+  .support-send-btn:hover { opacity: 0.85; transform: scale(1.05); }
+
+  /* ─── DOWNLOAD SECTION ─── */
+  .download-section { position: relative; z-index: 1; padding: 3rem 1rem 2rem; }
+  .download-inner { max-width: 880px; margin: 0 auto; }
+  .download-label { text-align: center; font-size: 0.78rem; letter-spacing: 4px; text-transform: uppercase; color: var(--aqua); margin-bottom: 1rem; font-family: 'Vazirmatn', sans-serif; font-weight: 700; }
+  .download-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .dl-card {
+    position: relative;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 2rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    text-decoration: none;
+  }
+  .dl-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, transparent 100%);
+    border-radius: 18px 18px 0 0;
+    pointer-events: none;
+  }
+  .dl-card:hover { transform: translateY(-5px); box-shadow: 0 18px 50px rgba(0,229,255,0.13); border-color: rgba(0,229,255,0.4); }
+  .dl-icon { font-size: 3rem; position: relative; z-index: 1; }
+  .dl-title { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700; color: var(--white); letter-spacing: 2px; position: relative; z-index: 1; }
+  .dl-sub { font-size: 0.85rem; color: var(--text-muted); position: relative; z-index: 1; line-height: 1.6; font-family: 'Vazirmatn', sans-serif; }
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative; z-index: 1;
+    transition: opacity 0.2s, transform 0.2s;
+    margin-top: 0.3rem;
+  }
+  .dl-btn:hover { opacity: 0.85; transform: scale(1.03); }
+  .dl-version { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px; position: relative; z-index: 1; font-family: 'Vazirmatn', sans-serif; }
+
+  /* ─── GUIDE BOXES ─── */
+  .guide-box { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; backdrop-filter: blur(12px); transition: border-color 0.2s; }
+  .guide-box:hover { border-color: rgba(0,229,255,0.35); }
+  .guide-header { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; cursor: pointer; }
+  .guide-icon { font-size: 1.6rem; }
+  .guide-title { font-family: 'Vazirmatn', sans-serif; font-size: 0.97rem; font-weight: 700; color: var(--white); margin-bottom: 0.15rem; }
+  .guide-sub { font-size: 0.78rem; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; }
+  .guide-toggle { margin-right: auto; background: var(--aqua-faint); border: 1px solid var(--glass-border); color: var(--aqua); padding: 6px 14px; border-radius: 7px; font-family: 'Vazirmatn', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+  .guide-toggle:hover { background: rgba(0,229,255,0.13); }
+  .guide-steps { display: none; padding: 0 1.4rem 1.4rem; border-top: 1px solid var(--glass-border); }
+  .guide-steps.open { display: block; }
+  .guide-step { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.8rem 0; border-bottom: 1px solid rgba(0,229,255,0.06); }
+  .guide-step:last-of-type { border-bottom: none; }
+  .step-num { min-width: 30px; height: 30px; border-radius: 50%; background: var(--aqua-faint); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700; color: var(--aqua); margin-top: 2px; }
+  .step-text { font-size: 0.92rem; color: var(--off-white); line-height: 1.8; font-family: 'Vazirmatn', sans-serif; }
+  .guide-note { margin-top: 0.9rem; padding: 0.9rem; background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.12); border-radius: 9px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; font-family: 'Vazirmatn', sans-serif; }
+
+  /* ─── TOAST ─── */
+
+  /* ─── FLOATING SUPPORT BUTTON ─── */
+  .support-float { position: fixed; bottom: 2rem; left: 2rem; z-index: 500; }
+  .support-float-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aqua), #0097a7);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    transition: transform 0.25s, box-shadow 0.25s;
+    animation: floatPulse 3s ease-in-out infinite;
+  }
+  .support-float-btn:hover { transform: scale(1.1); box-shadow: 0 6px 32px rgba(0,229,255,0.6); }
+  @keyframes floatPulse { 0%,100% { box-shadow: 0 4px 20px rgba(0,229,255,0.4); } 50% { box-shadow: 0 4px 36px rgba(0,229,255,0.65); } }
+
+  /* ─── FLOATING SUPPORT PANEL ─── */
+  .support-panel {
+    position: fixed;
+    bottom: 5rem; left: 2rem;
+    width: 300px;
+    background: rgba(5,18,24,0.97);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    backdrop-filter: blur(30px);
+    z-index: 499;
+    overflow: hidden;
+    transform: scale(0.85) translateY(20px);
+    transform-origin: bottom left;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    height: 380px;
+  }
+  .support-panel.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+  .support-panel-header {
+    background: linear-gradient(135deg, rgba(0,229,255,0.13), rgba(0,150,180,0.08));
+    padding: 1rem 1.2rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    border-bottom: 1px solid var(--glass-border);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .support-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--aqua), #006064); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 2px solid rgba(0,229,255,0.35); flex-shrink: 0; overflow: hidden; }
+  .support-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .support-panel-info h4 { font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700; color: var(--aqua); margin-bottom: 1px; }
+  .support-panel-info p { font-family: 'Vazirmatn', sans-serif; font-size: 0.72rem; color: var(--text-muted); }
+  .close-panel { position: absolute; top: 9px; right: 12px; background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; transition: color 0.2s; }
+  .close-panel:hover { color: var(--white); }
+  .panel-online { display: inline-flex; align-items: center; gap: 4px; font-size: 0.67rem; color: #4cff72; font-family: 'Vazirmatn', sans-serif; font-weight: 600; }
+  .panel-online-dot { width: 6px; height: 6px; border-radius: 50%; background: #4cff72; box-shadow: 0 0 5px #4cff72; animation: pulse 2s infinite; }
+
+  .panel-chat-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    scroll-behavior: smooth;
+  }
+  .panel-chat-msgs::-webkit-scrollbar { width: 3px; }
+  .panel-chat-msgs::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+  .panel-msg-in {
+    max-width: 85%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px 12px 12px 3px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.13);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    color: var(--off-white);
+    line-height: 1.6;
+    align-self: flex-end;
+  }
+  .panel-msg-out {
+    max-width: 85%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px 12px 3px 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    color: var(--off-white);
+    line-height: 1.6;
+    align-self: flex-start;
+  }
+  .panel-chat-input-row {
+    display: flex; gap: 0.4rem;
+    padding: 0.7rem;
+    border-top: 1px solid var(--glass-border);
+    flex-shrink: 0;
+  }
+  .panel-chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+    color: var(--white);
+    padding: 8px 11px;
+    font-size: 0.82rem;
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+  .panel-chat-input:focus { border-color: var(--aqua); }
+  .panel-chat-input::placeholder { color: var(--text-muted); }
+  .panel-send-btn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem;
+    color: #000;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .panel-send-btn:hover { opacity: 0.85; }
+
+
+  /* ─── FOOTER ─── */
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--glass-border); padding: 3.5rem 1rem 2rem; text-align: center; }
+  .footer-inner { max-width: 860px; margin: 0 auto; }
+  .footer-logo { font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 900; color: var(--aqua); letter-spacing: 3px; text-shadow: 0 0 18px rgba(0,229,255,0.35); margin-bottom: 0.4rem; }
+  .footer-ip { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 1.8rem; font-family: 'Orbitron', monospace; }
+  .social-title { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem; font-family: 'Vazirmatn', sans-serif; font-weight: 600; }
+  .social-links { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .social-link { display: flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 9px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--off-white); text-decoration: none; font-size: 0.88rem; font-weight: 500; letter-spacing: 1px; transition: border-color 0.2s, color 0.2s; font-family: 'Vazirmatn', sans-serif; }
+  .social-link:hover { border-color: var(--aqua); color: var(--aqua); }
+  .footer-copy { font-size: 0.76rem; color: var(--text-muted); letter-spacing: 1px; font-family: 'Vazirmatn', sans-serif; }
+
+  /* ─── RIPPLE EFFECT ─── */
+  .ripple-fx {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transform: scale(0);
+    animation: ripple-anim 0.6s linear;
+    pointer-events: none; z-index: 9;
+  }
+  @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+  /* ─── SCROLL EFFECTS (override earlier) ─── */
+  .reveal { opacity: 0 !important; transform: translateY(32px) !important; transition: opacity 0.65s ease, transform 0.65s ease !important; }
+  .reveal.visible { opacity: 1 !important; transform: translateY(0) !important; }
+  .reveal-left { opacity: 0 !important; transform: translateX(-32px) !important; transition: opacity 0.65s ease, transform 0.65s ease !important; }
+  .reveal-left.visible { opacity: 1 !important; transform: translateX(0) !important; }
+  .reveal-right { opacity: 0 !important; transform: translateX(32px) !important; transition: opacity 0.65s ease, transform 0.65s ease !important; }
+  .reveal-right.visible { opacity: 1 !important; transform: translateX(0) !important; }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; bottom: 4.5rem; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--aqua); color: #000;
+    padding: 9px 22px; border-radius: 999px;
+    font-family: 'Vazirmatn', sans-serif; font-size: 0.86rem; font-weight: 700;
+    opacity: 0; transition: all 0.3s; z-index: 9999; pointer-events: none;
+    white-space: nowrap; box-shadow: 0 4px 20px rgba(0,229,255,0.35);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #ff4081; color: #fff; }
+
+  /* ─── ADMIN PANEL ─── */
+  .admin-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .admin-overlay.open { opacity: 1; pointer-events: all; }
+
+  .admin-panel {
+    background: #060f14;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    width: 92vw; max-width: 820px;
+    height: 88vh; max-height: 620px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 30px 100px rgba(0,0,0,0.7);
+    transform: scale(0.94) translateY(16px);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .admin-overlay.open .admin-panel { transform: scale(1) translateY(0); }
+
+  .admin-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.4rem;
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(0,150,180,0.06));
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+  }
+  .admin-topbar-title { font-family: 'Orbitron', monospace; font-size: 0.9rem; font-weight: 700; color: var(--aqua); }
+  .admin-topbar-badge { font-size: 0.72rem; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; }
+  .admin-close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; transition: color 0.2s; }
+  .admin-close-btn:hover { color: var(--white); }
+
+  /* login screen */
+  .admin-login-screen {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.2rem;
+    padding: 2rem;
+  }
+  .admin-login-screen.hidden { display: none; }
+  .admin-lock-icon { font-size: 3rem; }
+  .admin-login-title { font-family: 'Orbitron', monospace; font-size: 1rem; color: var(--white); }
+  .admin-pass-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px; color: var(--white);
+    padding: 11px 16px; font-size: 0.95rem;
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    outline: none; transition: border-color 0.2s; width: 100%; max-width: 280px;
+    text-align: center; letter-spacing: 4px;
+  }
+  .admin-pass-input:focus { border-color: var(--aqua); }
+  .admin-login-btn {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: #000; font-family: 'Vazirmatn', sans-serif;
+    font-weight: 700; font-size: 0.92rem;
+    padding: 11px 32px; border: none; border-radius: 10px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .admin-login-btn:hover { opacity: 0.85; }
+  .admin-pass-err { color: #ff4081; font-size: 0.82rem; font-family: 'Vazirmatn', sans-serif; display: none; }
+
+  /* main screen */
+  .admin-main-screen { flex: 1; display: flex; min-height: 0; }
+  .admin-main-screen.hidden { display: none; }
+
+  /* conv list */
+  .admin-conv-list {
+    width: 220px; flex-shrink: 0;
+    border-left: 1px solid var(--glass-border);
+    overflow-y: auto; background: rgba(0,0,0,0.2);
+  }
+  .admin-conv-list::-webkit-scrollbar { width: 3px; }
+  .admin-conv-list::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+  .admin-conv-list-header { padding: 0.8rem 1rem; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; font-weight: 700; border-bottom: 1px solid var(--glass-border); }
+  .admin-conv-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.9rem; cursor: pointer; transition: background 0.15s; position: relative; border-bottom: 1px solid rgba(0,229,255,0.05); }
+  .admin-conv-item:hover { background: rgba(0,229,255,0.06); }
+  .admin-conv-item.active { background: rgba(0,229,255,0.1); border-right: 2px solid var(--aqua); }
+  .admin-conv-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--aqua), #006064); display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', monospace; font-size: 0.8rem; font-weight: 700; color: #000; flex-shrink: 0; }
+  .admin-conv-info { flex: 1; min-width: 0; }
+  .admin-conv-name { font-family: 'Vazirmatn', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-conv-last { font-size: 0.7rem; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-unread-badge { min-width: 18px; height: 18px; border-radius: 999px; background: var(--aqua); color: #000; font-size: 0.65rem; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; flex-shrink: 0; }
+
+  /* chat area */
+  .admin-chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .admin-chat-header { padding: 0.75rem 1.2rem; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+  .admin-chat-header-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #69f0ae, #1b5e20); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; font-family: 'Orbitron', monospace; color: #000; flex-shrink: 0; }
+  #admin-chat-header-name { font-family: 'Vazirmatn', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--white); }
+  .admin-no-conv { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-family: 'Vazirmatn', sans-serif; font-size: 0.9rem; flex-direction: column; gap: 0.5rem; }
+  .admin-no-conv-icon { font-size: 2.5rem; }
+  .admin-chat-msgs { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; scroll-behavior: smooth; }
+  .admin-chat-msgs::-webkit-scrollbar { width: 3px; }
+  .admin-chat-msgs::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+  .admin-msg-recv { max-width: 75%; padding: 0.65rem 0.9rem; border-radius: 12px 12px 12px 3px; background: rgba(255,255,255,0.07); border: 1px solid var(--glass-border); font-family: 'Vazirmatn', sans-serif; font-size: 0.88rem; color: var(--off-white); line-height: 1.6; align-self: flex-start; }
+  .admin-msg-sent { max-width: 75%; padding: 0.65rem 0.9rem; border-radius: 12px 12px 3px 12px; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.25); font-family: 'Vazirmatn', sans-serif; font-size: 0.88rem; color: var(--off-white); line-height: 1.6; align-self: flex-end; }
+  .admin-msg-time { font-size: 0.6rem; color: var(--text-muted); margin-top: 3px; }
+  .admin-reply-row { display: flex; gap: 0.5rem; padding: 0.7rem; border-top: 1px solid var(--glass-border); flex-shrink: 0; }
+  .admin-reply-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 9px; color: var(--white); padding: 9px 12px; font-size: 0.88rem; font-family: 'Vazirmatn', 'Tahoma', sans-serif; outline: none; transition: border-color 0.2s; direction: rtl; }
+  .admin-reply-input:focus { border-color: var(--aqua); }
+  .admin-reply-input::placeholder { color: var(--text-muted); }
+  .admin-send-btn { width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(135deg, var(--aqua), var(--aqua-dim)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #000; transition: opacity 0.2s; flex-shrink: 0; }
+  .admin-send-btn:hover { opacity: 0.85; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 700px) {
+    .admin-conv-list { width: 130px; }
+    .admin-conv-name { font-size: 0.75rem; }
+    .admin-conv-last { display: none; }
+    nav { padding: 0 0.8rem; }
+    .nav-links { display: none; }
+    .support-grid { grid-template-columns: 1fr; }
+    .ranks-grid { grid-template-columns: 1fr; }
+    .download-cards { grid-template-columns: 1fr; }
+    .support-panel { width: 90vw; left: 1rem; }    .support-float { left: 1rem; bottom: 1rem; }
+    .nav-auth-btn { font-size: 0.75rem; padding: 6px 11px; }
+  }
+</style>
+</head>
+<body>
+
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">⬡ ATEOSCRAFT</a>
+  <ul class="nav-links">
+    <li><a href="#ranks">خرید رنک</a></li>
+    <li><a href="#gamemodes">گیم مود</a></li>
+  </ul>
+
+  <!-- Auth buttons (logged out) -->
+  <div class="nav-auth" id="nav-auth-btns">
+    <button class="nav-auth-btn btn-login" onclick="openAuthModal('login')">ورود</button>
+    <button class="nav-auth-btn btn-register" onclick="openAuthModal('register')">ثبت‌نام</button>
+  </div>
+
+  <!-- User badge (logged in) -->
+  <div class="nav-user" id="nav-user">
+    <span class="nav-user-name" id="nav-user-name">—</span>
+    <button class="nav-logout-btn" onclick="handleLogout()">خروج</button>
+  </div>
+</nav>
+
+<!-- ─── AUTH MODAL ─── -->
+<div class="auth-modal-overlay" id="auth-modal-overlay" onclick="closeAuthModal(event)">
+  <div class="auth-modal" onclick="event.stopPropagation()">
+    <button class="close-modal" onclick="closeAuthModal()">✕</button>
+    <div class="auth-modal-title">⬡ ATEOSCRAFT</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="modal-tab-login" onclick="switchModalTab('login')">ورود</button>
+      <button class="auth-tab" id="modal-tab-register" onclick="switchModalTab('register')">ثبت‌نام</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form" id="modal-login-form">
+      <label>نام کاربری ماینکرفت</label>
+      <input type="text" placeholder="مثال: Steve123" id="modal-login-user">
+      <label>رمز عبور</label>
+      <input type="password" placeholder="رمز عبور خود را وارد کنید" id="modal-login-pass">
+      <button class="btn-auth" onclick="handleLogin()">⚡ ورود به حساب</button>
+      <p class="auth-note">حساب ندارید؟ <span onclick="switchModalTab('register')">ثبت‌نام کنید</span></p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="auth-form hidden" id="modal-register-form">
+      <label>نام کاربری ماینکرفت</label>
+      <input type="text" placeholder="مثال: CoolPlayer99" id="modal-reg-user">
+      <label>ایمیل (اختیاری)</label>
+      <input type="email" placeholder="example@gmail.com" id="modal-reg-email">
+      <label>رمز عبور</label>
+      <input type="password" placeholder="حداقل ۶ کاراکتر" id="modal-reg-pass">
+      <label>تکرار رمز عبور</label>
+      <input type="password" placeholder="رمز را دوباره وارد کنید" id="modal-reg-pass2">
+      <button class="btn-auth" onclick="handleRegister()">✅ ساخت حساب</button>
+      <p class="auth-note">حساب دارید؟ <span onclick="switchModalTab('login')">وارد شوید</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── RANK LOGIN GATE ─── -->
+<div class="rank-gate" id="rank-gate">
+  <div class="rank-gate-box">
+    <div class="rank-gate-icon">🔐</div>
+    <div class="rank-gate-title">ابتدا وارد شوید</div>
+    <p class="rank-gate-desc">برای خرید رنک باید ابتدا وارد حساب کاربری‌تان شوید یا ثبت‌نام کنید.</p>
+    <div class="rank-gate-btns">
+      <button class="btn-login-gate" onclick="closeRankGate(); openAuthModal('login')">ورود / ثبت‌نام</button>
+      <button class="btn-cancel-gate" onclick="closeRankGate()">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-badge">🎮 سرور ماینکرفت فارسی</div>
+  <h1 class="hero-title">Ateos<span>Craft</span></h1>
+  <p class="hero-sub">آتئوس کرفت — جایی که ماجراجویی واقعی آغاز می‌شه</p>
+  <div class="ip-box" onclick="copyIP()">
+    <span>⚡ Play.ateoscraft.ir</span>
+    <span class="copy-hint">کلیک برای کپی</span>
+  </div>
+  <div class="player-count">
+    <div class="status-dot"></div>
+    <span id="player-status">در حال بارگذاری...</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── DOWNLOAD LAUNCHERS ─── -->
+<div class="download-section">
+  <div class="download-inner">
+    <p class="download-label reveal">⬇️ دانلود لانچر</p>
+    <div class="download-cards reveal">
+      <a class="dl-card" href="https://tlauncher.org/en/" target="_blank">
+        <div class="dl-icon">🖥️</div>
+        <div class="dl-title">TLauncher</div>
+        <div class="dl-sub">لانچر اصلی برای ویندوز<br>نسخه Java Edition</div>
+        <div class="dl-btn"><span>⬇</span> دانلود ویندوز</div>
+        <div class="dl-version">Windows 7 / 8 / 10 / 11 · رایگان</div>
+      </a>
+      <div class="dl-card" style="cursor:default;">
+        <div class="dl-icon">📱</div>
+        <div class="dl-title">COLD Launcher</div>
+        <div class="dl-sub">لانچر موبایل برای اندروید<br>Java Edition روی گوشی</div>
+        <div class="dl-btn" onclick="event.stopPropagation(); toggleGuide('cold-guide')" style="cursor:pointer;"><span>📲</span> آموزش نصب</div>
+        <div class="dl-version">Android · رایگان</div>
+      </div>
+    </div>
+
+    <div class="guide-box reveal" style="margin-top:1.3rem;">
+      <div class="guide-header" onclick="toggleGuide('cold-guide')">
+        <span class="guide-icon">📲</span>
+        <div>
+          <div class="guide-title">آموزش نصب Cold Launcher (موبایل)</div>
+          <div class="guide-sub">راهنمای گام به گام — Java Edition روی اندروید</div>
+        </div>
+        <button class="guide-toggle" onclick="event.stopPropagation(); toggleGuide('cold-guide')">▼ مشاهده</button>
+      </div>
+      <div class="guide-steps" id="cold-guide">
+        <div class="guide-step"><div class="step-num">1</div><div class="step-text">وارد سایت <strong style="color:var(--aqua)">coldgame.ir</strong> شوید</div></div>
+        <div class="guide-step"><div class="step-num">2</div><div class="step-text">روی <strong style="color:var(--aqua)">نصب لانچر</strong> و سپس <strong style="color:var(--aqua)">دانلود بر موبایل</strong> کلیک کنید</div></div>
+        <div class="guide-step"><div class="step-num">3</div><div class="step-text">فایل APK را نصب کنید — اگه پیام «منابع ناشناس» داد، آن را فعال کنید</div></div>
+        <div class="guide-step"><div class="step-num">4</div><div class="step-text">لانچر Cold را باز و وارد حساب شوید یا اکانت جدید بسازید</div></div>
+        <div class="guide-step"><div class="step-num">5</div><div class="step-text">آدرس <strong style="color:var(--aqua)">Play.ateoscraft.ir</strong> را در بخش سرورها وارد کنید 🎮</div></div>
+        <div class="guide-note">📌 برای راهنمای ساخت اکانت کانال روبیکا ما رو دنبال کنید: <a href="https://rubika.ir/ateos_craft" target="_blank" style="color:var(--aqua)">روبیکا AteosCraft</a></div>
+      </div>
+    </div>
+
+    <div class="guide-box reveal" style="margin-top:0.9rem;">
+      <div class="guide-header" onclick="toggleGuide('tl-guide')">
+        <span class="guide-icon">🖥️</span>
+        <div>
+          <div class="guide-title">آموزش نصب TLauncher (ویندوز)</div>
+          <div class="guide-sub">راهنمای کامل Java + TLauncher + اتصال به سرور</div>
+        </div>
+        <button class="guide-toggle" onclick="event.stopPropagation(); toggleGuide('tl-guide')">▼ مشاهده</button>
+      </div>
+      <div class="guide-steps" id="tl-guide">
+        <div class="guide-step"><div class="step-num">1</div><div class="step-text">به <a href="https://tlauncher.org/en/" target="_blank" style="color:var(--aqua)">tlauncher.org</a> بروید و TLauncher را دانلود کنید</div></div>
+        <div class="guide-step"><div class="step-num">2</div><div class="step-text"><strong style="color:var(--aqua)">Java 17+</strong> را نصب کنید: <a href="https://www.java.com/en/download/" target="_blank" style="color:var(--aqua);font-size:0.85rem">↗ java.com</a></div></div>
+        <div class="guide-step"><div class="step-num">3</div><div class="step-text">TLauncher را نصب و اجرا کنید</div></div>
+        <div class="guide-step"><div class="step-num">4</div><div class="step-text">نسخه <strong style="color:var(--aqua)">1.20.x</strong> را انتخاب و Play کنید</div></div>
+        <div class="guide-step"><div class="step-num">5</div><div class="step-text">در ماینکرفت، Multiplayer → Add Server → آدرس <strong style="color:var(--aqua)">Play.ateoscraft.ir</strong> را وارد کنید 🎮</div></div>
+        <div class="guide-note">💡 اگه خطای Java گرفتید مطمئن شوید Java 17 یا بالاتر نصب است.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ─── RANKS ─── -->
+<section class="section" id="ranks">
+  <div class="section-inner">
+    <p class="section-eyebrow reveal" style="text-align:center">SHOP</p>
+    <h2 class="section-title reveal" style="text-align:center">خرید رنک</h2>
+    <p class="section-desc reveal" style="text-align:center">برای خرید ابتدا <strong style="color:var(--aqua)">وارد حساب</strong> کاربری خود شوید</p>
+
+    <div class="ranks-grid">
+      <div class="rank-card r-sponsor featured reveal">
+        <div class="rank-badge">⭐ برترین</div>
+        <div class="rank-number">01</div>
+        <div class="rank-name">SPONSOR</div>
+        <div class="rank-name-fa">اسپانسر</div>
+        <div class="rank-price" style="color:var(--sponsor)">450 تومن</div>
+        <ul class="rank-features">
+          <li>دسترسی به تمام امکانات ویژه</li>
+          <li>پریفیکس اختصاصی طلایی</li>
+          <li>اولویت ورود به سرور</li>
+          <li>آیتم‌های اسپانسری اختصاصی</li>
+          <li>پشتیبانی ویژه و VIP</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('SPONSOR', '450')" style="background:linear-gradient(135deg,#ffd700,#ffab00);color:#000;">خرید — 450 تومن</button>
+      </div>
+      <div class="rank-card r-extrapro reveal">
+        <div class="rank-badge">💎 پیشرفته</div>
+        <div class="rank-number">02</div>
+        <div class="rank-name">EXTRA PRO</div>
+        <div class="rank-name-fa">اکسترا پرو</div>
+        <div class="rank-price">250 تومن</div>
+        <ul class="rank-features">
+          <li>امکانات پرو اضافی</li>
+          <li>پریفیکس آبی نئونی</li>
+          <li>کیت‌های اختصاصی</li>
+          <li>دسترسی به کانال VIP</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('EXTRA PRO','250')" style="background:linear-gradient(135deg,#00e5ff,#006064);color:#000;">خرید — 250 تومن</button>
+      </div>
+      <div class="rank-card r-godkiller reveal">
+        <div class="rank-badge">⚔️ جنگجو</div>
+        <div class="rank-number">03</div>
+        <div class="rank-name">GOD KILLER</div>
+        <div class="rank-name-fa">گاد کیلر</div>
+        <div class="rank-price">150 تومن</div>
+        <ul class="rank-features">
+          <li>قدرت جنگی بالا</li>
+          <li>پریفیکس قرمز صورتی</li>
+          <li>آیتم‌های مخصوص PvP</li>
+          <li>ریسپان سریع‌تر</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('GOD KILLER','150')" style="background:linear-gradient(135deg,#ff4081,#880e4f);color:#fff;">خرید — 150 تومن</button>
+      </div>
+      <div class="rank-card r-untouchable reveal">
+        <div class="rank-badge">🔮 نخبه</div>
+        <div class="rank-number">04</div>
+        <div class="rank-name">UNTOUCHABLE</div>
+        <div class="rank-name-fa">انتاچیبل</div>
+        <div class="rank-price">150 تومن</div>
+        <ul class="rank-features">
+          <li>مصونیت‌های خاص بازی</li>
+          <li>پریفیکس بنفش نخبه</li>
+          <li>آیتم دفاعی اختصاصی</li>
+          <li>دسترسی به مناطق ویژه</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('UNTOUCHABLE','150')" style="background:linear-gradient(135deg,#b388ff,#4a148c);color:#fff;">خرید — 150 تومن</button>
+      </div>
+      <div class="rank-card r-mainmember reveal">
+        <div class="rank-badge">🟢 عضو</div>
+        <div class="rank-number">05</div>
+        <div class="rank-name">MAIN MEMBER</div>
+        <div class="rank-name-fa">مین ممبر</div>
+        <div class="rank-price">100 تومن</div>
+        <ul class="rank-features">
+          <li>رنک رسمی عضویت</li>
+          <li>پریفیکس سبز اعضا</li>
+          <li>کیت شروع ویژه</li>
+          <li>دسترسی به چت اعضا</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('MAIN MEMBER','100')" style="background:linear-gradient(135deg,#69f0ae,#1b5e20);color:#000;">خرید — 100 تومن</button>
+      </div>
+      <div class="rank-card r-hunter reveal">
+        <div class="rank-badge">🏹 تازه‌کار</div>
+        <div class="rank-number">06</div>
+        <div class="rank-name">HUNTER</div>
+        <div class="rank-name-fa">هانتر</div>
+        <div class="rank-price">50 تومن</div>
+        <ul class="rank-features">
+          <li>رنک ورودی سرور</li>
+          <li>پریفیکس نارنجی هانتر</li>
+          <li>کیت پایه شکار</li>
+          <li>گروه شکارچیان</li>
+        </ul>
+        <button class="btn-buy" onclick="handleBuyRank('HUNTER','50')" style="background:linear-gradient(135deg,#ff9800,#e65100);color:#fff;">خرید — 50 تومن</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── GAMEMODES ─── -->
+<section class="section" id="gamemodes">
+  <div class="section-inner">
+    <p class="section-eyebrow reveal" style="text-align:center">GAME MODES</p>
+    <h2 class="section-title reveal" style="text-align:center">گیم مودها</h2>
+    <div class="modes-grid">
+      <div class="mode-card reveal-left">
+        <div class="mode-tag">SMP</div>
+        <div class="mode-title">Survival SMP</div>
+        <p class="mode-desc">دنیای سوروایوال آزاد با کامیونیتی فعال. بساز، بجنگ، تجارت کن و امپراتوری خودتو بنا کن.</p>
+        <div class="mode-players"><span class="mode-dot"></span><span id="smp-count">— بازیکن آنلاین</span></div>
+      </div>
+      <div class="mode-card reveal-right">
+        <div class="mode-tag">PARKOUR</div>
+        <div class="mode-title">Parkour</div>
+        <p class="mode-desc">مپ‌های پارکور چالش‌برانگیز از مبتدی تا حرفه‌ای. رکورد بزن و جایگاهت رو توی لیدربورد ثبت کن.</p>
+        <div class="mode-players"><span class="mode-dot"></span><span id="pk-count">— بازیکن آنلاین</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner reveal">
+    <div class="footer-logo">⬡ ATEOSCRAFT</div>
+    <div class="footer-ip">Play.ateoscraft.ir</div>
+    <p class="social-title">ما را دنبال کنید</p>
+    <div class="social-links">
+      <a class="social-link" href="https://ble.ir/ateos_craft" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Bale
+      </a>
+      <a class="social-link" href="https://eitaa.com/ateos_craft" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Eitaa
+      </a>
+      <a class="social-link" href="https://rubika.ir/ateos_craft" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M8 12h8M12 8v8"/></svg>
+        Rubika
+      </a>
+      <a class="social-link" href="https://t.me/ateos_craft" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+        Telegram
+      </a>
+      <a class="social-link" href="https://soroush.ir/ateos_craft" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+        Soroush
+      </a>
+    </div>
+    <div class="footer-copy">© 2025 AteosCraft — تمام حقوق محفوظ است</div>
+  </div>
+</footer>
+
+<!-- ─── ADMIN PANEL ─── -->
+<div class="admin-overlay" id="admin-panel-overlay">
+  <div class="admin-panel">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-topbar-title">⬡ پنل ادمین AteosCraft</div>
+        <div class="admin-topbar-badge">مدیریت پشتیبانی</div>
+      </div>
+      <button class="admin-close-btn" onclick="closeAdminPanel()">✕</button>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div class="admin-login-screen" id="admin-login-screen">
+      <div class="admin-lock-icon">🔐</div>
+      <div class="admin-login-title">ورود به پنل ادمین</div>
+      <input class="admin-pass-input" type="password" placeholder="••••••••" id="admin-pass-input" onkeydown="if(event.key==='Enter') tryAdminLogin()">
+      <button class="admin-login-btn" onclick="tryAdminLogin()">ورود</button>
+      <div class="admin-pass-err" id="admin-pass-err">رمز عبور اشتباه است</div>
+    </div>
+
+    <!-- MAIN SCREEN -->
+    <div class="admin-main-screen hidden" id="admin-main-screen">
+      <!-- Conversation List -->
+      <div class="admin-conv-list" id="admin-conv-list">
+        <div class="admin-conv-list-header">مکالمات</div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="admin-chat-area">
+        <div class="admin-chat-header" id="admin-chat-header">
+          <div class="admin-chat-header-avatar" id="admin-chat-header-avatar">?</div>
+          <span id="admin-chat-header-name">یک مکالمه انتخاب کنید</span>
+        </div>
+        <div class="admin-chat-msgs" id="admin-chat-msgs">
+          <div class="admin-no-conv">
+            <div class="admin-no-conv-icon">💬</div>
+            <span>هنوز پیامی نیست یا مکالمه‌ای انتخاب نشده</span>
+          </div>
+        </div>
+        <div class="admin-reply-row">
+          <input class="admin-reply-input" type="text" placeholder="پاسخ خود را بنویسید..." id="admin-reply-input" onkeydown="if(event.key==='Enter') adminSendReply()">
+          <button class="admin-send-btn" onclick="adminSendReply()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div id="toast">✓ آدرس IP کپی شد!</div>
+
+<!-- ─── FLOATING SUPPORT BUTTON ─── -->
+<div class="support-float">
+  <button class="support-float-btn" onclick="toggleSupportPanel()" title="پشتیبانی" aria-label="پشتیبانی">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ─── FLOATING SUPPORT PANEL ─── -->
+<div class="support-panel" id="support-panel">
+  <div class="support-panel-header">
+    <div class="support-avatar">
+      <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=AmirCubix&backgroundColor=006064" alt="AmirCubix" onerror="this.parentElement.innerHTML='🎮'">
+    </div>
+    <div class="support-panel-info">
+      <h4>AmirCubix</h4>
+      <p>ادمین AteosCraft</p>
+      <span class="panel-online"><span class="panel-online-dot"></span> آنلاین</span>
+    </div>
+    <button class="close-panel" onclick="toggleSupportPanel()">✕</button>
+  </div>
+  <div class="panel-chat-msgs" id="panel-chat-msgs">
+    <div class="panel-msg-in">سلام! 👋 به AteosCraft خوش اومدی. چطور می‌تونم کمکت کنم؟</div>
+  </div>
+  <div class="panel-chat-input-row">
+    <input class="panel-chat-input" type="text" placeholder="پیام بنویس..." id="panel-chat-input" onkeydown="if(event.key==='Enter') sendPanelMsg()">
+    <button class="panel-send-btn" onclick="sendPanelMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+  // ─── PERSISTENT STATE (localStorage) ───
+  const STORAGE_KEY = 'ac_conversations';
+  const USER_KEY = 'ac_user';
+  const SID_KEY = 'ac_sid';
+
+  // Session ID — persists in localStorage so closing panel doesn't lose it
+  let mySessionId = localStorage.getItem(SID_KEY);
+  if (!mySessionId) {
+    mySessionId = 'user_' + Math.random().toString(36).substr(2, 8);
+    localStorage.setItem(SID_KEY, mySessionId);
+  }
+
+  // Restore logged-in user
+  let currentUser = localStorage.getItem(USER_KEY) || null;
+
+  function loadConvs() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+  }
+  function saveConvs(c) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch(e) {}
+  }
+  function nowTime() {
+    return new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+  }
+  const myName = () => currentUser || 'بازیکن ناشناس';
+
+  function addMsg(sessionId, from, text) {
+    let convs = loadConvs();
+    if (!convs[sessionId]) {
+      convs[sessionId] = { name: myName(), msgs: [], unread: 0, lastTime: Date.now() };
+    }
+    const t = nowTime();
+    convs[sessionId].msgs.push({ from, text, time: t });
+    convs[sessionId].lastTime = Date.now();
+    if (from === 'user') {
+      convs[sessionId].name = myName();
+      convs[sessionId].unread = (convs[sessionId].unread || 0) + 1;
+    }
+    saveConvs(convs);
+  }
+
+  // ─── INIT UI on load ───
+  document.addEventListener('DOMContentLoaded', () => {
+    // Restore auth UI
+    if (currentUser) {
+      document.getElementById('nav-auth-btns').style.display = 'none';
+      document.getElementById('nav-user').classList.add('visible');
+      document.getElementById('nav-user-name').textContent = currentUser;
+    }
+    // Restore chat messages
+    restoreChats();
+    // Start polling for admin replies
+    setInterval(pollAdminReplies, 2000);
+    // Footer triple-click for admin
+    const footerLogo = document.querySelector('.footer-logo');
+    if (footerLogo) {
+      footerLogo.style.cursor = 'pointer';
+      let clickCount = 0;
+      footerLogo.addEventListener('click', () => {
+        clickCount++;
+        if (clickCount >= 3) { clickCount = 0; openAdminPanel(); }
+        setTimeout(() => { clickCount = 0; }, 1500);
+      });
+    }
+  });
+
+  // ─── RESTORE CHATS from localStorage ───
+  let lastRenderedCount = 0;
+  function restoreChats() {
+    const convs = loadConvs();
+    const conv = convs[mySessionId];
+    if (!conv || conv.msgs.length === 0) return;
+    lastRenderedCount = conv.msgs.length;
+
+    // Restore floating panel
+    const panelMsgs = document.getElementById('panel-chat-msgs');
+    if (panelMsgs) {
+      panelMsgs.innerHTML = '';
+      conv.msgs.forEach(m => {
+        const div = document.createElement('div');
+        div.className = m.from === 'user' ? 'panel-msg-out' : 'panel-msg-in';
+        div.innerHTML = `<span>${m.text}</span><div style="font-size:0.6rem;color:var(--text-muted);margin-top:3px;">${m.time}</div>`;
+        panelMsgs.appendChild(div);
+      });
+      panelMsgs.scrollTop = panelMsgs.scrollHeight;
+    }
+  }
+
+  // Poll every 2s for admin replies
+  function pollAdminReplies() {
+    const convs = loadConvs();
+    const conv = convs[mySessionId];
+    if (!conv) return;
+    if (conv.msgs.length > lastRenderedCount) {
+      const newMsgs = conv.msgs.slice(lastRenderedCount);
+      lastRenderedCount = conv.msgs.length;
+      newMsgs.forEach(m => {
+        if (m.from === 'admin') {
+          // Add to floating panel
+          const panelMsgs = document.getElementById('panel-chat-msgs');
+          if (panelMsgs) {
+            const div = document.createElement('div');
+            div.className = 'panel-msg-in';
+            div.innerHTML = `<span>${m.text}</span><div style="font-size:0.6rem;color:var(--text-muted);margin-top:3px;">${m.time}</div>`;
+            panelMsgs.appendChild(div);
+            panelMsgs.scrollTop = panelMsgs.scrollHeight;
+          }
+          showToast('پاسخ جدید از پشتیبانی');
+          // Vibrate on mobile
+          if (navigator.vibrate) navigator.vibrate(100);
+        }
+      });
+    }
+  }
+
+  // ─── COPY IP ───
+  function copyIP() {
+    navigator.clipboard.writeText('Play.ateoscraft.ir').then(() => {
+      showToast('آدرس IP کپی شد');
+    });
+  }
+
+  // ─── TOAST ───
+  function showToast(msg, isErr) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = isErr ? 'show err' : 'show';
+    clearTimeout(t._tmr);
+    t._tmr = setTimeout(() => t.className = '', 2600);
+  }
+
+  // ─── PLAYER COUNT ───
+  function updatePlayers() {
+    const total = Math.floor(Math.random() * 22) + 5;
+    const smp = Math.floor(total * 0.65);
+    const pk = total - smp;
+    const el = document.getElementById('player-status');
+    if (el) el.textContent = total + ' بازیکن آنلاین';
+    const smpEl = document.getElementById('smp-count');
+    if (smpEl) smpEl.textContent = smp + ' بازیکن آنلاین';
+    const pkEl = document.getElementById('pk-count');
+    if (pkEl) pkEl.textContent = pk + ' بازیکن آنلاین';
+  }
+  updatePlayers();
+  setInterval(updatePlayers, 30000);
+
+  // ─── GUIDE TOGGLE ───
+  function toggleGuide(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+    const box = el.closest('.guide-box');
+    if (box) {
+      const btn = box.querySelector('.guide-toggle');
+      if (btn) btn.textContent = el.classList.contains('open') ? '▲ بستن' : '▼ مشاهده';
+    }
+  }
+
+  // ─── AUTH MODAL ───
+  function openAuthModal(tab) {
+    // Button click ripple
+    const overlay = document.getElementById('auth-modal-overlay');
+    overlay.classList.add('open');
+    switchModalTab(tab || 'login');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAuthModal(e) {
+    if (e && e.target !== document.getElementById('auth-modal-overlay')) return;
+    document.getElementById('auth-modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('auth-modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+
+  function switchModalTab(tab) {
+    const loginForm = document.getElementById('modal-login-form');
+    const regForm = document.getElementById('modal-register-form');
+    const tabLogin = document.getElementById('modal-tab-login');
+    const tabReg = document.getElementById('modal-tab-register');
+    if (tab === 'login') {
+      loginForm.classList.remove('hidden'); regForm.classList.add('hidden');
+      tabLogin.classList.add('active'); tabReg.classList.remove('active');
+    } else {
+      loginForm.classList.add('hidden'); regForm.classList.remove('hidden');
+      tabLogin.classList.remove('active'); tabReg.classList.add('active');
+    }
+  }
+
+  function handleLogin() {
+    const user = document.getElementById('modal-login-user').value.trim();
+    const pass = document.getElementById('modal-login-pass').value;
+    if (!user || !pass) { showToast('فیلدها را پر کنید', true); return; }
+    setLoggedIn(user);
+    document.getElementById('auth-modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    showToast('خوش اومدی ' + user);
+  }
+
+  function handleRegister() {
+    const user = document.getElementById('modal-reg-user').value.trim();
+    const pass = document.getElementById('modal-reg-pass').value;
+    const pass2 = document.getElementById('modal-reg-pass2').value;
+    if (!user || !pass) { showToast('فیلدهای اجباری را پر کنید', true); return; }
+    if (pass !== pass2) { showToast('رمزها یکسان نیستند', true); return; }
+    if (pass.length < 6) { showToast('رمز حداقل ۶ کاراکتر باشد', true); return; }
+    setLoggedIn(user);
+    document.getElementById('auth-modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    showToast('حساب ' + user + ' ساخته شد');
+  }
+
+  function setLoggedIn(username) {
+    currentUser = username;
+    localStorage.setItem(USER_KEY, username);
+    document.getElementById('nav-auth-btns').style.display = 'none';
+    document.getElementById('nav-user').classList.add('visible');
+    document.getElementById('nav-user-name').textContent = username;
+  }
+
+  function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem(USER_KEY);
+    document.getElementById('nav-auth-btns').style.display = 'flex';
+    document.getElementById('nav-user').classList.remove('visible');
+    showToast('از حساب خارج شدید');
+  }
+
+  // ─── RANK BUY GATE ───
+  function handleBuyRank(rankName, price) {
+    if (!currentUser) {
+      document.getElementById('rank-gate').classList.add('show');
+    } else {
+      window.open('https://rubika.ir/AmirCubix', '_blank');
+    }
+  }
+
+  function closeRankGate() {
+    document.getElementById('rank-gate').classList.remove('show');
+  }
+
+  // ─── SUPPORT PANEL (floating) ───
+  function toggleSupportPanel() {
+    const panel = document.getElementById('support-panel');
+    const isOpen = panel.classList.toggle('open');
+    if (isOpen) {
+      restoreChats();
+      setTimeout(() => document.getElementById('panel-chat-input').focus(), 300);
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('support-panel');
+    const btn = document.querySelector('.support-float-btn');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && btn && !btn.contains(e.target)) {
+      panel.classList.remove('open');
+    }
+  });
+
+  // ─── PANEL CHAT ───
+  function sendPanelMsg() {
+    const input = document.getElementById('panel-chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addMsg(mySessionId, 'user', text);
+    lastRenderedCount++;
+
+    const panelMsgs = document.getElementById('panel-chat-msgs');
+    if (panelMsgs) {
+      const div = document.createElement('div');
+      div.className = 'panel-msg-out';
+      div.innerHTML = `<span>${text}</span><div style="font-size:0.6rem;color:var(--text-muted);margin-top:3px;">${nowTime()}</div>`;
+      panelMsgs.appendChild(div);
+      panelMsgs.scrollTop = panelMsgs.scrollHeight;
+    }
+  }
+
+  // ─── ADMIN PANEL ───
+  let isAdmin = false;
+  let activeConvId = null;
+
+  function openAdminPanel() {
+    document.getElementById('admin-panel-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderAdminConvList();
+    const convs = loadConvs();
+    const ids = Object.keys(convs).sort((a,b) => (convs[b].lastTime||0)-(convs[a].lastTime||0));
+    if (!activeConvId && ids.length > 0) activeConvId = ids[0];
+    if (activeConvId) renderAdminChat(activeConvId);
+  }
+
+  function closeAdminPanel() {
+    document.getElementById('admin-panel-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function tryAdminLogin() {
+    const pass = document.getElementById('admin-pass-input').value;
+    if (pass === 'AteosCraft.ir') {
+      isAdmin = true;
+      document.getElementById('admin-login-screen').classList.add('hidden');
+      document.getElementById('admin-main-screen').classList.remove('hidden');
+      renderAdminConvList();
+    } else {
+      document.getElementById('admin-pass-err').style.display = 'block';
+      setTimeout(() => document.getElementById('admin-pass-err').style.display = 'none', 2000);
+    }
+  }
+
+  function renderAdminConvList() {
+    const list = document.getElementById('admin-conv-list');
+    if (!list) return;
+    const convs = loadConvs();
+    const ids = Object.keys(convs).sort((a,b) => (convs[b].lastTime||0)-(convs[a].lastTime||0));
+    if (ids.length === 0) {
+      list.innerHTML = '<div style="padding:1.5rem 1rem;color:var(--text-muted);text-align:center;font-size:0.82rem;font-family:Vazirmatn,sans-serif;">هنوز پیامی نیست</div>';
+      return;
+    }
+    list.innerHTML = '<div class="admin-conv-list-header">مکالمات</div>';
+    ids.forEach(id => {
+      const conv = convs[id];
+      const last = conv.msgs && conv.msgs.length > 0 ? conv.msgs[conv.msgs.length-1] : null;
+      const div = document.createElement('div');
+      div.className = 'admin-conv-item' + (id === activeConvId ? ' active' : '');
+      div.onclick = () => {
+        activeConvId = id;
+        const c = loadConvs(); c[id].unread = 0; saveConvs(c);
+        renderAdminConvList(); renderAdminChat(id);
+      };
+      div.innerHTML = `
+        <div class="admin-conv-avatar">${(conv.name||'?').charAt(0).toUpperCase()}</div>
+        <div class="admin-conv-info">
+          <div class="admin-conv-name">${conv.name||'ناشناس'}</div>
+          <div class="admin-conv-last">${last ? last.text.substr(0,26)+(last.text.length>26?'…':'') : '...'}</div>
+        </div>
+        ${(conv.unread||0) > 0 ? `<div class="admin-unread-badge">${conv.unread}</div>` : ''}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function renderAdminChat(sessionId) {
+    const msgs = document.getElementById('admin-chat-msgs');
+    const header = document.getElementById('admin-chat-header-name');
+    if (!msgs || !sessionId) return;
+    const convs = loadConvs();
+    const conv = convs[sessionId];
+    if (!conv) return;
+    if (header) header.textContent = conv.name || 'ناشناس';
+    msgs.innerHTML = '';
+    conv.msgs.forEach(m => {
+      const div = document.createElement('div');
+      div.className = m.from === 'admin' ? 'admin-msg-sent' : 'admin-msg-recv';
+      div.innerHTML = `<span>${m.text}</span><div class="admin-msg-time">${m.time}</div>`;
+      msgs.appendChild(div);
+    });
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function adminSendReply() {
+    if (!activeConvId) return;
+    const input = document.getElementById('admin-reply-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addMsg(activeConvId, 'admin', text);
+    // clear unread for this conv
+    const convs = loadConvs();
+    if (convs[activeConvId]) { convs[activeConvId].unread = 0; saveConvs(convs); }
+    renderAdminChat(activeConvId);
+    renderAdminConvList();
+  }
+
+  // Auto-refresh admin panel every 2s
+  setInterval(() => {
+    if (isAdmin && document.getElementById('admin-panel-overlay').classList.contains('open')) {
+      renderAdminConvList();
+      if (activeConvId) renderAdminChat(activeConvId);
+    }
+  }, 2000);
+
+  // ─── CLICK RIPPLE EFFECT ───
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .btn-buy, .nav-auth-btn, .btn-register, .btn-login');
+    if (!btn) return;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple-fx';
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    btn.style.position = 'relative';
+    btn.style.overflow = 'hidden';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+
+  // ─── SCROLL REVEAL ───
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
